@@ -1,0 +1,29 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer */
+$fields = $block->getData('fields');
+?>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title><?= $escaper->escapeHtml(__('Connect with Komfortkasse')) ?></title>
+</head>
+<body>
+<?php if ($fields): ?>
+<form id="komfortkasse_connect" method="post" action="<?= $escaper->escapeUrl($block->getData('action_url')) ?>" accept-charset="UTF-8">
+<?php foreach ($fields as $name => $value): ?>
+<input type="hidden" name="<?= $escaper->escapeHtmlAttr($name) ?>" value="<?= $escaper->escapeHtmlAttr($value) ?>">
+<?php endforeach; ?>
+<p><?= $escaper->escapeHtml(__('You will be redirected to Komfortkasse. Log in there and confirm the connection.')) ?></p>
+<button type="submit"><?= $escaper->escapeHtml(__('Continue to Komfortkasse')) ?></button>
+</form>
+<?= /* @noEscape */ $secureRenderer->renderTag('script', [], "document.getElementById('komfortkasse_connect').submit();", false) ?>
+<?php else: ?>
+<p><?= $escaper->escapeHtml(__('The shop cannot be connected because its secure base URL does not start with https:// (%1). Change it under Stores > Configuration > General > Web > Base URLs (Secure).', $block->getData('shop_url'))) ?></p>
+<?php endif; ?>
+</body>
+</html>

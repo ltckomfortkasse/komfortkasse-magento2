@@ -1,0 +1,9 @@
+<?php
+/** @var \Ltc\Komfortkasse\Block\Adminhtml\System\Config\ConnectButton $block */
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<p id="komfortkasse_connect_status"><?= $escaper->escapeHtml($block->isConnected() ? __('Connected') : __('Not connected')) ?></p>
+<a id="komfortkasse_connect_button" class="action-default scalable" target="_blank" rel="noopener" href="<?= $escaper->escapeUrl($block->getConnectUrl()) ?>"><span><?= $escaper->escapeHtml($block->isConnected() ? __('Reconnect') : __('Connect with Komfortkasse')) ?></span></a>
+<?php if ($block->isConnected()): ?>
+<p class="note"><span><?= $escaper->escapeHtml(__('Reconnecting replaces the existing connection of this Magento installation, even if it belongs to another Komfortkasse shop or account.')) ?></span></p>
+<?php endif; ?>

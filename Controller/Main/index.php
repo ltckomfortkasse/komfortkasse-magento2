@@ -18,6 +18,10 @@ class Index extends \Magento\Framework\App\Action\Action
             $om = \Magento\Framework\App\ObjectManager::getInstance();
             $helper = $om->get('\Ltc\Komfortkasse\Helper\Komfortkasse');
 
+            // plain text, never HTML (readinvoicepdf sets its own type)
+            $this->getResponse()->setHeader('Content-Type', 'text/plain; charset=utf-8', true)->setHeader(
+                    'X-Content-Type-Options', 'nosniff', true);
+
             // load other needed classes because include_once is not allowed
             $om->get('\Ltc\Komfortkasse\Helper\KomfortkasseConfig');
             $om->get('\Ltc\Komfortkasse\Helper\KomfortkasseOrder');

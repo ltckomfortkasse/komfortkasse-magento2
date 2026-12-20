@@ -30,6 +30,163 @@ class KomfortkasseConfig
     const publickey = 'sales/komfortkasse/publickey';
     const privatekey = 'sales/komfortkasse/privatekey';
 
+    // One-time pairing token: only its hash and the expiry time are stored (not in system.xml, not in readconfig).
+    const pairingtoken_hash = 'sales/komfortkasse/pairingtoken_hash';
+    const pairingtoken_expires = 'sales/komfortkasse/pairingtoken_expires';
+    const PAIRINGTOKEN_LIFETIME = 3600;
+
+    const CONNECT_URL = 'https://ssl.komfortkasse.eu/public/shop-connect';
+
+    /**
+     * Create a new one-time pairing token. It replaces an older one.
+     *
+     * @return string the token; only its hash is stored
+     */
+    public static function createPairingToken()
+    {
+        $token = bin2hex(random_bytes(32));
+        $resource = self::getConfigResource();
+        $resource->saveConfig(self::pairingtoken_expires, (string) (time() + self::PAIRINGTOKEN_LIFETIME));
+        $resource->saveConfig(self::pairingtoken_hash, hash('sha256', $token));
+        return $token;
+    }
+
+    // end createPairingToken()
+
+    /**
+     * Check a pairing token without using it up.
+     *
+     * @param string $token Token
+     *
+     * @return bool
+     */
+    public static function isPairingTokenValid($token)
+    {
+        $hash = self::getStoredValues(self::pairingtoken_hash, true);
+        $expires = self::getStoredValues(self::pairingtoken_expires, true);
+        if (!$hash || !$expires || (int) $expires [0] <= time()) {
+            return false;
+        }
+        return hash_equals($hash [0], hash('sha256', $token));
+    }
+
+    // end isPairingTokenValid()
+
+    /**
+     * Use up a pairing token. Only one request can succeed, even if several arrive at the same time.
+     *
+     * @param string $token Token
+     *
+     * @return bool
+     */
+    public static function consumePairingToken($token)
+    {
+        if (!self::isPairingTokenValid($token)) {
+            return false;
+        }
+        $resource = self::getConfigResource();
+        $deleted = $resource->getConnection()->delete($resource->getMainTable(),
+                ['path = ?' => self::pairingtoken_hash,'value = ?' => hash('sha256', $token)]);
+        if ($deleted < 1) {
+            return false;
+        }
+        $resource->deleteConfig(self::pairingtoken_expires);
+        return true;
+    }
+
+    // end consumePairingToken()
+
+    /**
+     * Is an access code stored in any scope (default, website, store view)?
+     *
+     * @return bool
+     */
+    public static function hasAccessCode()
+    {
+        return self::hasValue(self::getConfig(self::accesscode)) || count(self::getStoredValues(self::accesscode)) > 0;
+    }
+
+    // end hasAccessCode()
+
+    /**
+     * Is a different access code stored in the default scope, which init writes to?
+     *
+     * @param string $hashed Hashed access code
+     *
+     * @return bool
+     */
+    public static function hasOtherDefaultAccessCode($hashed)
+    {
+        $stored = self::getStoredValues(self::accesscode, true);
+        return $stored && !hash_equals($stored [0], $hashed);
+    }
+
+    // end hasOtherDefaultAccessCode()
+
+    /**
+     * Remove connection data of the current store view and its website, so that the default scope applies.
+     * Other websites and store views keep their own values.
+     *
+     * @return void
+     */
+    public static function clearConnectionOverrides()
+    {
+        $store = \Magento\Framework\App\ObjectManager::getInstance()->get('\Magento\Store\Model\StoreManagerInterface')->getStore();
+        $resource = self::getConfigResource();
+        foreach ([self::encryption,self::accesscode,self::apikey,self::publickey,self::privatekey] as $path) {
+            $resource->deleteConfig($path, \Magento\Store\Model\ScopeInterface::SCOPE_STORES, (int) $store->getId());
+            $resource->deleteConfig($path, \Magento\Store\Model\ScopeInterface::SCOPE_WEBSITES, (int) $store->getWebsiteId());
+        }
+    }
+
+    // end clearConnectionOverrides()
+
+    /**
+     * Is this a real value? Old versions stored 'undefined'.
+     *
+     * @param mixed $value Value
+     *
+     * @return bool
+     */
+    public static function hasValue($value)
+    {
+        return $value !== null && $value !== '' && $value !== 'undefined';
+    }
+
+    // end hasValue()
+
+    /**
+     * Read values directly from the database, past the config cache.
+     *
+     * @param string $path Config path
+     * @param bool $defaultOnly only the default scope
+     *
+     * @return string[]
+     */
+    private static function getStoredValues($path, $defaultOnly = false)
+    {
+        $resource = self::getConfigResource();
+        $connection = $resource->getConnection();
+        $select = $connection->select()->from($resource->getMainTable(), ['value'])->where('path = ?', $path);
+        if ($defaultOnly) {
+            $select->where('scope = ?', \Magento\Framework\App\Config\ScopeConfigInterface::SCOPE_TYPE_DEFAULT)->where(
+                    'scope_id = ?', 0);
+        }
+        return array_values(array_filter($connection->fetchCol($select), [self::class,'hasValue']));
+    }
+
+    // end getStoredValues()
+
+    /**
+     * @return \Magento\Config\Model\ResourceModel\Config
+     */
+    private static function getConfigResource()
+    {
+        return \Magento\Framework\App\ObjectManager::getInstance()->get('\Magento\Config\Model\ResourceModel\Config');
+    }
+
+    // end getConfigResource()
+
     /**
      * Set Config.
      *

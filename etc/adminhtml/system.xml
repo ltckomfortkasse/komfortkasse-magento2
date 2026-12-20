@@ -4,6 +4,11 @@
     <section id="sales">
       <group id="komfortkasse" translate="label" type="text" sortOrder="99" showInDefault="1" showInWebsite="1" showInStore="1">
         <label>Komfortkasse</label>
+        <field id="connect" translate="label comment" type="text" sortOrder="5" showInDefault="1" showInWebsite="0" showInStore="0">
+          <label>Connection</label>
+          <frontend_model>Ltc\Komfortkasse\Block\Adminhtml\System\Config\ConnectButton</frontend_model>
+          <comment>You log in to Komfortkasse and confirm the connection. Komfortkasse then fills in the connection fields at the end of this section.</comment>
+        </field>
         <field id="activate_export" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
           <label>Export Orders</label>
           <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
@@ -81,23 +86,23 @@
         <field id="encryption" translate="label" type="select" sortOrder="1000" showInDefault="1" showInWebsite="1" showInStore="1">
           <label>Encryption</label>
           <source_model>Ltc\Komfortkasse\Model\Source\Encryption</source_model>
-          <comment>Encryption technology. Do not change!</comment>
+          <comment>Encryption technology. Set when connecting. Do not change!</comment>
         </field>
         <field id="accesscode" translate="label" type="text" sortOrder="1010" showInDefault="1" showInWebsite="1" showInStore="1">
           <label>Access code</label>
-          <comment>Encrypted access code. Do not change!</comment>
+          <comment>Encrypted access code. Set when connecting. Do not change!</comment>
         </field>
         <field id="apikey" translate="label" type="text" sortOrder="1020" showInDefault="1" showInWebsite="1" showInStore="1">
           <label>API key</label>
-          <comment>API key. Do not change!</comment>
+          <comment>API key. Set when connecting. Do not change!</comment>
         </field>
         <field id="publickey" translate="label" type="text" sortOrder="1030" showInDefault="1" showInWebsite="1" showInStore="1">
           <label>Secret Key 1</label>
-          <comment>Key for encrypting/decrypting data. Do not change!</comment>
+          <comment>Key for encrypting/decrypting data. Set when connecting. Do not change!</comment>
         </field>
         <field id="privatekey" translate="label" type="text" sortOrder="1040" showInDefault="1" showInWebsite="1" showInStore="1">
           <label>Secret Key 2</label>
-          <comment>Key for encrypting/decrypting data. Do not change!</comment>
+          <comment>Key for encrypting/decrypting data. Set when connecting. Do not change!</comment>
         </field>
         
       </group>
