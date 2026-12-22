@@ -86,23 +86,33 @@
         <field id="encryption" translate="label" type="select" sortOrder="1000" showInDefault="1" showInWebsite="1" showInStore="1">
           <label>Encryption</label>
           <source_model>Ltc\Komfortkasse\Model\Source\Encryption</source_model>
-          <comment>Encryption technology. Set when connecting. Do not change!</comment>
+          <frontend_model>Ltc\Komfortkasse\Block\Adminhtml\System\Config\ConnectionField</frontend_model>
+          <backend_model>Ltc\Komfortkasse\Model\Config\Backend\ConnectionField</backend_model>
+          <comment>Encryption technology. Set when connecting. Read-only.</comment>
         </field>
         <field id="accesscode" translate="label" type="text" sortOrder="1010" showInDefault="1" showInWebsite="1" showInStore="1">
           <label>Access code</label>
-          <comment>Encrypted access code. Set when connecting. Do not change!</comment>
+          <frontend_model>Ltc\Komfortkasse\Block\Adminhtml\System\Config\ConnectionField</frontend_model>
+          <backend_model>Ltc\Komfortkasse\Model\Config\Backend\ConnectionField</backend_model>
+          <comment>Encrypted access code. Set when connecting. Read-only.</comment>
         </field>
         <field id="apikey" translate="label" type="text" sortOrder="1020" showInDefault="1" showInWebsite="1" showInStore="1">
           <label>API key</label>
-          <comment>API key. Set when connecting. Do not change!</comment>
+          <frontend_model>Ltc\Komfortkasse\Block\Adminhtml\System\Config\ConnectionField</frontend_model>
+          <backend_model>Ltc\Komfortkasse\Model\Config\Backend\ConnectionField</backend_model>
+          <comment>API key. Set when connecting. Read-only.</comment>
         </field>
         <field id="publickey" translate="label" type="text" sortOrder="1030" showInDefault="1" showInWebsite="1" showInStore="1">
           <label>Secret Key 1</label>
-          <comment>Key for encrypting/decrypting data. Set when connecting. Do not change!</comment>
+          <frontend_model>Ltc\Komfortkasse\Block\Adminhtml\System\Config\ConnectionField</frontend_model>
+          <backend_model>Ltc\Komfortkasse\Model\Config\Backend\ConnectionField</backend_model>
+          <comment>Key for encrypting/decrypting data. Set when connecting. Read-only.</comment>
         </field>
         <field id="privatekey" translate="label" type="text" sortOrder="1040" showInDefault="1" showInWebsite="1" showInStore="1">
           <label>Secret Key 2</label>
-          <comment>Key for encrypting/decrypting data. Set when connecting. Do not change!</comment>
+          <frontend_model>Ltc\Komfortkasse\Block\Adminhtml\System\Config\ConnectionField</frontend_model>
+          <backend_model>Ltc\Komfortkasse\Model\Config\Backend\ConnectionField</backend_model>
+          <comment>Key for encrypting/decrypting data. Set when connecting. Read-only.</comment>
         </field>
         
       </group>
